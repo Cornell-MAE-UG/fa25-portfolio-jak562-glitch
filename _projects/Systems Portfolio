@@ -1,0 +1,224 @@
+MAE 3260 Final Group Work: Exploring a System of Interest
+
+Title: The New Sundial
+
+Topic of Interest: Quartz Clock
+
+Abstract: In the past, humans relied on masonry to construct sundials which enabled them to track time. In the modern age, stone constructions continue to be invaluable for the record of time. The quartz clock is a tool which produces a very precise timing frequency that divides time into even smaller divisions that the sundial was capable of providing. Learning about the way quartz clocks function will allow us to use these tools more intelligently in the future. Specifically, we intend to study how quartz clock oscillations can be characterized. 
+
+Students/Roles:
+Student 
+Task/Role
+Jacob Kupperman
+Explain material science of why it works
+Ryan Sigler
+Discuss an example of adding a closed loop response - i.e. add a sensor
+Sebastian Aguirre
+Frequency Response and Clock Accuracy: Analyze the crystal's frequency response and investigate how frequency deviations affect timekeeping accuracy using MATLAB.
+
+
+Alex Rokkos
+Talk about the equivalent ODE and transfer functions and what physical characteristics correspond to each and how to determine those values
+
+
+
+
+ODE Derivation of Quartz Clock: Technical Summary 
+By Alex Rokkos, acr255
+
+Background: Quarts Clock rely on the fundamental principle of piezoelectricity, where certain materials have the ability to convert voltages running through it into mechanical displacement; the converse, that mechanical displacement of the material creates a charge on the surface also stands true. Quartz itself “is the crystalline form of silicon dioxide (SiO2).” Most time keeping quartz crystals have particular cuts that result in a resonant frequency of 32.768 kHz which is exactly equal to 2 to the power of 15; using a feedback loop within a toggle flip-flop, a clock circuit is able to reduce the frequency 15 times by half resulting in oscillations of 1 hz. This is mechanically very easy to do, and results in a convenient way to get an oscillation of once per second, which is perfect for the oscillations of a clock.
+
+Fig. 1 Typical quartz clock mechanisms. [1].
+Toggle flip-flop is a closed loop system that in essence takes the input of whatever frequency and halves it, allowing us to reduce the resonant frequency to 1 hz per sec.
+
+Derivation:  In order to understand and derive a ODE that models the oscillations of a quartz clock, we first need to view it in a mechanical and circuit sense:
+
+Fig. 2. (a) Mechanical and (b) electrical models of a quartz tuning-fork resonator [2, Fig. 3].
+Understanding the mechanical and electrical models means relating their components to the physical situation of the oscillating quartz. We have R1 in the electrical model, the resistance modeling the physical damping from friction which correlates to h in the mechanical model, a typical damper. L1 is induction which represents the inertial motion of the oscillations and therefore is correlated to M in the mechanical model. The spring in the mechanical model is the source of the actual oscillations of the model; the stiffness of the spring, k can be related to the elastance (amount of voltage needed to change charge) of capacitor C1. We can understand C1 as the model's abstraction of piezoelectricity. Finally we have Co, which is a consequence of the running charge, which creates a “parasitic capacitance” within the system.
+
+Other factors to consider is the physical displacement of the mass in the mechanical model (x) is the charge (q) within the electrical system. By proxy the velocity (x dot) is equal to the derivative of the charge which is current. And the input into the system would be the driving force F(t), which we control through the voltage, V(t).
+
+Mechanical ODE:
+mx+hx +kx = F(t)      ,  F(t)=aV(t) → divide by m and define through  and n
+x+2x +2x = amV(t) → “a” is a constant that defined my material properties 
+= km  and  = h2km → as said earlier the resonant frequency is designed to be 32.768 kHz 
+= 32768 *2  
+Electrical ODE:
+L1q+R1q +qC1 = V(t)      → divide by L and define through  and n
+q+R1L1q +qL1C1 =V(t)L1      → convert to typical ODE fashion 
+q+2q +2q =V(t)L1
+= 1L1C1  and  = R12C1L1→ as said earlier the resonant f is designed to be 32768Hz 
+= 32768 *2  
+
+Final Note: While Co is included in the model, because it is in a separate branch it is not included in the electrical ode .
+Material Science Technical Summary
+By Jacob Kupperman
+
+To fully understand why quartz can exhibit piezoelectric effects, one must look at the material structure of quartz. The most common type of quartz is referred to as 𝛼-quartz, and, like all quartz, its base structure is SiO2 as stated earlier. In particular, the material structure of quartz is that of “corner linked tetrahedra” [4] as can be seen by Figure 3 below. 
+
+Fig. 1. Material Structure of Quartz and Other Crystal Homeotypes [4]
+
+From this graph, one’s attention is drawn to the angle 𝜃, the intertetrahedral binding angle. This angle is actually incredibly interesting because it is directly related to the piezoelectric constant for a given quartz crystal. 
+cos()=34-cos()+1232
+The above formula is taken from [4], and it gives an approximate corrolation of the intertetrahedral binding angle and the rotation angle, 𝛿, between 𝛼-quartz and 𝛽-quartz structures. The 𝛽-quartz naturally has a 𝛿 angle of 0, making the intertetrahedral binding angle about 155.6° for a quartz crystal that does not exhibit a piezoelectric effect. The rotation angle can also vary to create 𝛼-𝛽-transitional quartz structures by taking advantage of homeotypic crystals or by inserting defects to produce crystals with tuned piezoelectric constants. However, what is interesting is how piezoelectric constants translates to the system dynamics of the quartz clock. The piezoelectric constants are encoded into what is called the piezoelectric stress tensor, e, as follows [4].
+eij=k=16dikckj
+[4] explains that dik represents the piezoelectric strain coefficients and Ckj is the elasticity tensor (relating stress to strain). Unfortunately, I could not find how the tilt angle directly correlates with the piezoelectric tensor. However, another paper explains how this piezoelectric tensor can be used to quantify the system dynamics of the quartz crystal oscillator. To continue, [5] communicates that the resonant frequency that was described in brief earlier is defined as 
+f=12lceff, 
+where l is the crystal length, ceff is related to elements of the elasticity tensor, and  is the crystal density. One can see from these two equations how the resonant frequency of a quartz crystal is affected by the piezoelectric stress tensor. To demonstrate the connection between the piezoelectric stress tensor and the system dynamics one needs to look at a few equations that [5] provides. 
+'=c33c11E+c12E-2c132,
+where the E superscript refers to determining the elasticity tensor at constant electric field and no superscript indicates a general determination of the elasticity tensor. [6] explains this matter using the E and D superscripts for determinations under constant electric field and constant electric displacement, general form, meaning that one determination subjects the sample to short circuit and the other to open circuit conditions.
+'=c44Ec11E-c12E-2c14E2
+s11E=12c33E'+c44E'
+As can be seen, ' and ' convert between elements of the elasticity tensor and elements of s, the elastic compliance tensor (also the inverse of the elasticity tensor). By finally introducing one more parameter, the displacement of the crystal in a particular direction, the governing equation can be determined. [5] gives the example in the y direction as shown below.
+∂2∂y2=s11E∂2∂t2
+In this way, all of these equations demonstrate how the material structure and related properties of quartz can determine its applicability to clocks. 
+
+
+Closed Loop Response Technical Summary
+By Ryan Sigler, ras668
+
+Proposed Closed Loop Design: The sensor is a frequency counter that counts oscillator cycles over a gate time and compares the result with an external 1 Hz reference, such as a GPS pulse or radio time signal.  The difference between the reference and the measured output is the error signal e(t).  A controller turns e(t) into a control voltage u(t) applied to a varactor (voltage controlled capacitor) in series with the crystal.  Changing the load capacitance C_L pulls the oscillation frequency slightly, so the varactor is the actuator.  Temperature enters as a disturbance D(s) that shifts the output frequency.
+
+Block Diagram:
+
+
+
+Model:  The transfer functions in the earlier sections describe how the crystal moves when it is driven near 32.768 kHz.  The loop needs something different, how the output frequency slowly changes when we change the tuning voltage on the varactor.  We call this transfer function G_f(s) so it isn't confused with the earlier G(s).
+The resonator sets how fast this can happen. Using the damping ratio of 0.00001 and the 32.768 kHz resonant frequency from the earlier sections, the resonator's time constant is about 0.49 s (=1). We model the response as a first-order lag:
+Gf(s)=Ks+1
+Here K is the pulling sensitivity, meaning how many ppm the frequency shifts per volt on the varactor. It is a lumped value, and in practice it would be found by stepping the varactor voltage and measuring how much the frequency changes. The controller is a PI controller, and the sensor is treated as ideal. That ignores the counter's gate time, which would limit how fast a real loop could run.
+Closed Loop Response:  If we set the reference to zero and add the temperature disturbance at the output, the closed loop response to temperature is:
+Y(s)D(s)=11+C(s)Gf(s)H(s)
+Where C(s) is the PI controller and H(s) is the sensor. The gains Kp and Ki set how quickly the correction acts and how much it overshoots, so they can be chosen to get a smooth response. For example, with Kp = 0 and Ki = 12K, the loop settles with a damping ratio of about 0.7 and a response time of a couple of seconds.
+For a step change in temperature, the open loop clock keeps the full error forever, but the closed loop clock settles back to zero frequency error. The integral term is what makes this work. The time error picked up while the loop corrects works out to about 21 s for a 21 ppm disturbance, compared with roughly 1.8 seconds per day if the clock is left uncorrected. If the temperature ramps steadily instead, a small constant frequency error is left over, and a larger Ki makes it smaller. These numbers all assume the ideal sensor from the Model section.
+Frequency ResponseTechnical Summary - Sebastian Aguirre
+
+This section looks at how the crystal responds near 32,768 Hz and how much time a clock gains or loses when its frequency is slightly off. Every result here comes from a MATLAB model of the crystal, and nothing was measured on a physical clock.
+
+Model
+
+The crystal is modeled as a single mass-spring-damper mode, with the equation of motion and transfer function written below.
+
+m x'' + c x' + k x = F(t)    |    G(s) = X(s)/F(s) = 1 / (m s² + c s + k)
+
+Parameter 
+Value
+Natural frequency, f₀
+32,768 Hz
+Effective mass, m
+1.0 × 10⁻⁶ kg (assumed)
+
+
+Effective stiffness, k
+42,389.628 N/m (calculated)
+Effective damping, c
+4.1177 × 10⁻⁶ N·s/m (calculated)
+Quality factor / damping ratio
+Q = 50,000 / ζ = 0.00001
+
+
+Frequency Response
+
+
+
+
+The peak sits almost exactly at 32,768 Hz. With Q = 50,000, the half-power bandwidth is approximately f₀/Q = 0.65536 Hz, and the phase passes through about −90° near resonance. Because the crystal's strongest response is packed into such a narrow range, it works well as a frequency reference.
+
+How sensitive is the resonant frequency?
+
+Next, the natural frequency was shifted by ±20 parts per million (ppm) with the effective mass and Q held fixed. In the mass-spring-damper model, a change in stiffness changes the frequency through f = √(k/m)/(2π).
+
+
+Frequency Offset
+Natural Frequency
+Stiffness Change
+−20 ppm
+32,767.34464 Hz
+−39.9996 ppm
+0 ppm
+32,768.00000 Hz
+0 ppm
++20 ppm
+32,768.65536 Hz
++40.0004 ppm
+
+
+The peaks move left or right by about 0.655 Hz. Next to 32,768 Hz that looks tiny, but it is roughly as wide as the entire bandwidth from the first page. Since frequency depends on the square root of stiffness, a 20 ppm frequency change in this model takes about a 40 ppm stiffness change.
+
+These shifts are hypothetical. In a real crystal the frequency also depends on the cut, temperature, aging, and the oscillator circuit, and this model does not try to separate those effects.
+
+What does a frequency error mean for the clock?
+
+A clock keeps time by counting oscillator cycles. When the oscillator runs slightly fast, the clock counts too many cycles in each real second and gains time, and when it runs slow it loses time. If the divider is ideal and the frequency error stays constant, the time error is
+
+Time error = [(f_actual − f₀) / f₀] × elapsed time = (offset in ppm / 10⁶) × elapsed time
+
+
+Frequency Offset
+Error Per Day
+Error After 30 days
+−20 ppm
+−1.728 s
+−51.84 s
+
+
+−10 ppm
+−0.864 s
+−25.92 s
+−5 ppm
+−0.432 s
+−12.96 s
+0 ppm
+0 s
+0 s
++5 ppm
++0.432 s
++12.96 s
++10 ppm
++0.864 s
++25.92 s
++20 ppm
++1.728 s
++51.84 s
+
+
+
+
+The error grows linearly because the frequency error is held constant. At +20 ppm, for example, the clock would run 51.84 seconds fast after 30 days. A crystal with a very sharp resonance peak can still drift noticeably if its center frequency is slightly off.
+
+This calculation ignores temperature variation, aging, circuit loading, startup effects, and possible missed motor steps, and it treats the resonator frequency as the oscillator frequency for this simplified study. Representative crystal values were taken from Analog Devices, Crystal Considerations with Analog Devices Real-Time Clocks; Aker, CT26 Quartz Crystal-Tuning Fork Data Sheet; and Microchip, AN2648 Selecting and Testing 32.768 kHz Crystal Oscillators.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+References
+[1] "Typical quartz clock mechanisms," Britannica School, Encyclopædia Britannica, Inc. [Online]. Available: https://kids.britannica.com/students/assembly/view/107850 (accessed Dec. 4, 2026).
+[2] J.-M. Friedt and É. Carry, "Introduction to the quartz tuning fork," Am. J. Phys., vol. 75, no. 5, pp. 415–422, May 2007, doi: 10.1119/1.2711826.
+[3] S. Engel Rodrigues, "Frequency products – Basics of quartz crystals and oscillators as clock generators," Würth Elektronik eiSos GmbH & Co. KG, Appl. Note ANQ001a, Jun. 2026. [Online]. Available: https://www.we-online.com/components/media/o906083v410%20ANQ001_Frequency%20Products%20%20Basics%20of%20Quartz%20Crystals.pdf
+[4] Pierre Labéguerie, et. al. “Structural, electronic, elastic, and piezoelectric properties of 𝛼-quartz and 𝑀⁢𝑋⁢O4 (𝑀=Al, Ga, Fe; 𝑋=P, As) isomorph compounds: A DFT study,” APS Journals, Jan. 6, 2010, doi: 10.1103/PhysRevB.81.045107. 
+[5] W. P. Mason, "Chapter I: Quartz crystal applications," in The Bell System Technical Journal, vol. 22, no. 2, pp. 178-223, July 1943, doi: 10.1002/j.1538-7305.1943.tb00860.x.
+[6] Piezoelectric Constants explained: APC International. americanpiezo. (2026, January 20). https://www.americanpiezo.com/knowledge-center/piezo-theory/piezoelectric-constants/  
